@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv python install ${{ matrix.python-version }}
+      - run: |
+          uv venv --python ${{ matrix.python-version }}
+          uv pip install -e ".[dev]"
+
+      - name: Lint
+        run: uv run ruff check agentkit tests
+
+      - name: Test
+        # No secrets: the scripted model runs the whole agent loop offline.
+        run: uv run pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agentkit:ci .
+      - name: Smoke test
+        run: |
+          docker run -d --name agent -p 8000:8000 agentkit:ci
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:8000/api/status > /dev/null; then
+              curl -s http://localhost:8000/api/status; echo
+              curl -s localhost:8000/api/run -H 'content-type: application/json' \
+                -d '{"question":"Refund order ORD-1004 please"}' | head -c 300
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs agent; exit 1

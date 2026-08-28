@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">⬡</div>
+      <div>
+        <div class="brand-name">agentkit</div>
+        <div class="brand-sub">inspectable agent runtime</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <h2>Runtime</h2>
+      <dl class="kv">
+        <dt>provider</dt><dd id="s-provider">—</dd>
+        <dt>steps</dt><dd id="s-steps">—</dd>
+        <dt>tokens</dt><dd id="s-tokens">—</dd>
+        <dt>time</dt><dd id="s-time">—</dd>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Tools</h2>
+      <ul class="tools" id="tools"><li class="empty">loading…</li></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Try</h2>
+      <div class="suggestions">
+        <button class="suggestion" data-q="What is the credit limit on a new trade account?">Policy lookup</button>
+        <button class="suggestion" data-q="What is the total value of all orders?">SQL → calculator</button>
+        <button class="suggestion approval" data-q="Please refund order ORD-1004 for the customer.">Refund → needs approval</button>
+      </div>
+    </section>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>Agent trace</h1>
+        <p class="muted">Every thought, tool call, observation and budget decision, in order.</p>
+      </div>
+      <a class="repo-link" href="https://github.com/MABD001/agentkit" target="_blank" rel="noopener">GitHub ↗</a>
+    </header>
+
+    <div class="trace" id="trace">
+      <div class="welcome">
+        <h2>Agents you can actually inspect</h2>
+        <p>
+          Most agent demos show you a final answer and hide the reasoning. This one shows the whole
+          plan-act-observe loop: which tool was chosen and with what arguments, what came back, how
+          long it took, and where the budget stands.
+        </p>
+        <p>
+          Tools that cause side effects — issuing a refund, here — stop the run and wait for a human.
+          Nothing has happened at that point; you see the exact arguments before approving.
+        </p>
+        <p class="muted small">Pick an example on the left, or ask something below.</p>
+      </div>
+    </div>
+
+    <div class="approval-bar" id="approval" hidden>
+      <div class="approval-body">
+        <div class="approval-title">Approval required — <span id="approval-tool"></span></div>
+        <pre id="approval-args"></pre>
+      </div>
+      <div class="approval-actions">
+        <input id="approval-note" placeholder="Note (optional)">
+        <button class="deny" id="deny">Deny</button>
+        <button class="approve" id="approve">Approve &amp; run</button>
+      </div>
+    </div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="question" type="text" placeholder="Ask the agent something…" required>
+      <button type="submit" id="send">Run</button>
+    </form>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
